@@ -1,0 +1,4 @@
+.env
+*.pem
+/ci-config-server
+.DS_Store
