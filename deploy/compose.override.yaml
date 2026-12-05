@@ -1,0 +1,35 @@
+# Copy into ~/woodpecker/compose.override.yaml, and use -f explicitly.
+services:
+  woodpecker-server:
+    environment:
+      WOODPECKER_DEFAULT_PIPELINE_CONFIGS: '.drone.jsonnet,.woodpecker/,.woodpecker.yaml,.woodpecker.yml'
+      WOODPECKER_CONFIG_EXTENSION_ENDPOINT: 'http://ci-config-server:8080/ciconfig'
+      WOODPECKER_CONFIG_EXTENSION_EXCLUSIVE: 'false'
+      WOODPECKER_CONFIG_EXTENSION_NETRC: 'false'
+      WOODPECKER_EXTENSIONS_ALLOWED_HOSTS: 'ci-config-server'
+      WOODPECKER_PLUGINS_PRIVILEGED: 'docker.io/woodpeckerci/plugin-docker-buildx:6.1.2'
+  woodpecker-agent:
+    environment:
+      WOODPECKER_MAX_WORKFLOWS: '1'
+  ci-config-server:
+    build: ./ci-config-server
+    restart: unless-stopped
+    environment:
+      PUBLIC_KEY_FILE: /keys/public-key.pem
+      LIBSONNETS_PATH: /libsonnets
+      LISTEN_ADDR: ':8080'
+      STEP_DEFAULTS_YAML: ''
+    volumes:
+      - ./public-key.pem:/keys/public-key.pem:ro
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
+    cpus: 0.5
+    pids_limit: 64
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:8080/_ready']
+      interval: 15s
+      timeout: 3s
+      retries: 3
