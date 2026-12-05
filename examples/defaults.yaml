@@ -1,0 +1,12 @@
+x-step-defaults:
+  environment:
+    DEMO_MODE: 'true'
+steps:
+  - name: hello
+    image: alpine:3.22
+    commands: ['echo "YAML defaults work"']
+  - name: override
+    image: alpine:3.22
+    environment:
+      DEMO_MODE: 'false'
+    commands: ['echo "$DEMO_MODE"']
